@@ -56,11 +56,11 @@ def safe_generate_content(content_text):
     if not init_vertex_ai():
         return "システムエラー: Vertex AI APIが無効か、認証に失敗しました。"
 
-    # モデル名のリスト（エイリアスを使用）
+   # モデル名のリスト(現行モデル)
     candidate_models = [
-        "gemini-1.5-flash", # 最新のFlash
-        "gemini-1.5-pro",   # 最新のPro
-        "gemini-1.0-pro"    # 旧安定版
+        "gemini-2.5-flash",   # 現行の高速モデル(推奨)
+        "gemini-2.0-flash",   # フォールバック
+        "gemini-2.5-pro"      # 高精度が必要な場合
     ]
     
     last_error = ""
