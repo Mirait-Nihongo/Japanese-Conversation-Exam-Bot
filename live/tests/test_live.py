@@ -206,3 +206,29 @@ def test_ticket_and_sheet_match_the_staff_app():
     assert (t.kind, t.sid, t.name, t.nick, t.cls, t.level) == ("exam", "2504001", "MIHON TARO", "タロウ", "D1組", "B1")
     assert tickets.read(out["practice"]).kind == "practice"
     assert tickets.read(out["link"]) is None  # 先生が配るリンクの文字だけでは、会話を始められない
+    t = tickets.read(out["inPlan"])  # 試験名と時間は、画面の値ではなく設定のとおり
+    assert (t.plan, t.title, t.minutes, t.level, t.sid) == (out["plan"], "期末A", 10, "A1", "2604002")
+
+
+def test_old_sheet_gets_missing_header():
+    class Ws:
+        def __init__(self, head):
+            self.head, self.col_count = list(head), len(head)
+
+        def row_values(self, _):
+            return self.head
+
+        def add_cols(self, n):
+            self.col_count += n
+
+        def update_cell(self, r, c, v):
+            assert r == 1 and c <= self.col_count
+            self.head[c - 1:c] = [v]
+
+    ws = Ws(results.HEADER[:-1])
+    results._fit_header(ws)
+    results._fit_header(ws)
+    assert ws.head == results.HEADER
+    for bad in ([], results.HEADER[:-1] + ["先生が足した列"], ["x"] + results.HEADER[1:]):
+        with pytest.raises(RuntimeError):
+            results._fit_header(Ws(bad))

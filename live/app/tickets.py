@@ -23,6 +23,7 @@ class Ticket(BaseModel):
     level: Literal["A1", "A2", "B1", "B2", "C1"]
     minutes: int = Field(ge=3, le=30)
     expires: float
+    plan: str = Field(default="", max_length=40)  # 試験ID。参加者リストから行った試験だけ
     # 試験だけ。学生台帳の値
     sid: str = ""
     wsdb: str = ""

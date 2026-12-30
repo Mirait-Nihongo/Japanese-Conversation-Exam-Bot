@@ -7,6 +7,9 @@
 a.mt-btn{text-decoration:none}.mt a.mt-btn--primary{color:var(--text-white)}
 .narrow{max-width:720px}
 .final{font-size:18px;font-weight:700}
+.people{list-style:none;margin:0;padding:0}.people li{display:flex;gap:var(--space-8);align-items:center;justify-content:space-between;padding:var(--space-4) 0;border-bottom:1px solid var(--border)}
+.people .is-sub{display:block;font-size:12px;color:var(--text-grey)}
+@media(max-width:899px){.split.both>.left{display:block}.split.both>.pv{display:flex;margin-top:var(--space-16)}}
 </style></head>
 <body class="mt">
 <header class="mt-header"><span class="mt-header__name">みらいTO日本語学院　会話試験</span><span class="mt-header__spacer"></span><span class="mt-header__user" id="user"></span></header>
@@ -16,8 +19,8 @@ a.mt-btn{text-decoration:none}.mt a.mt-btn--primary{color:var(--text-white)}
 <script>
 var LEVELS=['A1未満','A1','A2','B1','B2','C1'],START=['A1','A2','B1','B2','C1'],PAGE=50;
 var ASPECTS=['使用領域の幅','正確さ','流ちょうさ','やり取り','一貫性'];
-var D={students:[],results:[]},tab='exam',q='',cls='',only='',page=0,sel=null,item=null,edit=null,moving=null,ready=null,link=null,near=null;
-var F={title:'',level:'A2',minutes:'10'},P={title:'会話の練習',level:'A2',minutes:'5',days:'14'};
+var D={students:[],results:[],plans:[]},tab='plan',plan=null,form=null,relist=null,q='',cls='',only='',page=0,sel=null,item=null,edit=null,moving=null,ready=null,link=null,near=null;
+var F={title:'',level:'A2',minutes:'10'},R={level:'A2'},P={title:'会話の練習',level:'A2',minutes:'5',days:'14'};
 function $(i){return document.getElementById(i)}
 function el(t,a,k){var e=document.createElement(t);a=a||{};Object.keys(a).forEach(function(n){var v=a[n];if(v===null||v===undefined||v===false)return;if(n==='text')e.textContent=v;else if(n==='value')e.value=v;else if(n.slice(0,2)==='on')e[n]=v;else e.setAttribute(n,v)});(k||[]).forEach(function(c){if(c)e.appendChild(typeof c==='string'?document.createTextNode(c):c)});return e}
 function btn(t,f,c){return el('button',{type:'button','class':'mt-btn '+(c||''),text:t,onclick:f})}
@@ -39,9 +42,9 @@ function call(name,args,ok,ng){if(sending)return;sending=true;$('busy').hidden=f
 function load(msg){call('webLoad',[],function(d){D=d;$('user').textContent=d.user;ready=null;say(msg);if(tab==='result'&&sel)open(sel);else draw()},function(m){bad(m+' 読めるまで、試験は始められません。')})}
 
 /* 修正中に別の所へ移るとき */
-function dirty(){return edit&&(edit['最終判定']!==item['最終判定']||edit['先生のメモ']!==item['先生のメモ'])}
-function move(f){if(dirty()){moving=f;draw();return}edit=null;moving=null;f()}
-function go(t){move(function(){tab=t;sel=null;item=null;ready=null;page=0;q='';cls='';only='';say('');draw()})}
+function dirty(){return form?JSON.stringify(form)!==form0:edit&&(edit['最終判定']!==item['最終判定']||edit['先生のメモ']!==item['先生のメモ'])}
+function move(f){if(dirty()){moving=f;draw();return}edit=null;form=null;moving=null;f()}
+function go(t){move(function(){tab=t;plan=null;sel=null;item=null;ready=null;page=0;q='';cls='';only='';say('');draw()})}
 function open(id){call('webResult',[id],function(d){sel=id;item=d;edit=null;moving=null;draw()})}
 function save(then){call('webResultSave',[sel,{seen:item['更新日時'],'最終判定':edit['最終判定'],'先生のメモ':edit['先生のメモ']}],function(r){
   item=r.item;edit=null;moving=null;D.results=D.results.map(function(x){return x['記録ID']===sel?r.row:x});var t=item['氏名']+' さんの判定を保存しました。';if(then){then();say(t)}else tell(t)},failed)}
@@ -49,24 +52,84 @@ function save(then){call('webResultSave',[sel,{seen:item['更新日時'],'最終
 function draw(){
   var msg=near;near=null;
   var wait=D.results.filter(function(r){return !r['最終判定']}).length;
-  $('nav').replaceChildren.apply($('nav'),[['exam','試験をする'],['result','結果'],['practice','練習のリンク']].map(function(t){
+  $('nav').replaceChildren.apply($('nav'),[['plan','試験一覧'],['exam','試験をする'],['result','結果'],['practice','練習のリンク']].map(function(t){
     return el('a',{href:'#',target:'_self','aria-current':t[0]===tab?'page':null,onclick:function(e){e.preventDefault();go(t[0])}},[t[1],t[0]==='result'&&wait?el('span',{'class':'mt-nav__count',text:wait}):null])}));
-  $('view').replaceChildren({exam:examView,result:resultView,practice:practiceView}[tab]());
+  $('view').replaceChildren({plan:planView,exam:examView,result:resultView,practice:practiceView}[tab]());
   var f=msg&&document.querySelector('.pvf');if(f)f.insertBefore(notice(msg[0],msg[1]),f.firstChild);else if(msg)say(msg[0],msg[1])}
-function head(t){return el('div',{'class':'head'},[el('h1',{'class':'page-title',text:t}),btn('最新にする',function(){move(function(){load('最新の内容にしました。')})})])}
-function search(list,f){var box=el('input',{'class':'mt-input',type:'search',value:q,placeholder:'学籍番号・氏名・ニックネーム'}),c=list.map(f).filter(function(x,i,a){return x&&a.indexOf(x)===i}).sort();
-  box.oninput=function(){q=this.value;page=0;var n=$('list');n.replaceWith(tab==='exam'?studentList():resultList())};
+function head(t,acts){return el('div',{'class':'head'},[el('h1',{'class':'page-title',text:t})].concat(acts||[],[btn('最新にする',function(){move(function(){load('最新の内容にしました。')})})]))}
+function search(list,f,show){relist=show;var box=el('input',{'class':'mt-input',type:'search',value:q,placeholder:'学籍番号・氏名・ニックネーム'}),c=list.map(f).filter(function(x,i,a){return x&&a.indexOf(x)===i}).sort();
+  box.oninput=function(){q=this.value;page=0;var n=$('list');n.replaceWith(relist())};
   return el('div',{'class':'tools'},[el('div',{'class':'grow'},[field('さがす',box)]),field('クラス',select([['','すべて']].concat(c.map(function(x){return[x,x]})),cls,function(v){cls=v;page=0;draw()}))])}
 function table(id,cols,rows,cells,pick,empty){
   if(page*PAGE>=rows.length)page=0;var last=Math.ceil(rows.length/PAGE);
-  return el('div',{id:'list'},[el('p',{'class':'lead',text:rows.length+'件'}),rows.length?el('div',{'class':'mt-panel scroll'},[el('table',{'class':'mt-table'},[el('thead',{},[el('tr',{},cols.map(function(c){return el('th',{scope:'col',text:c})}))]),
+  return el('div',{id:relist===chooseList&&form?null:'list'},[el('p',{'class':'lead',text:rows.length+'件'}),rows.length?el('div',{'class':'mt-panel scroll'},[el('table',{'class':'mt-table'},[el('thead',{},[el('tr',{},cols.map(function(c){return el('th',{scope:'col',text:c})}))]),
     el('tbody',{},rows.slice(page*PAGE,(page+1)*PAGE).map(function(r){return el('tr',{'class':'pick'+(r[id]===sel?' is-selected':''),onclick:function(){pick(r)}},cells(r).map(function(c){return el('td',{},c)}))}))])]):el('div',{'class':'mt-panel empty',text:empty}),
     last>1?el('div',{'class':'pager'},[page?btn('前へ',function(){page--;draw()},'mt-btn--s'):null,el('span',{text:(page+1)+' / '+last}),page<last-1?btn('次へ',function(){page++;draw()},'mt-btn--s'):null]):null])}
 function hit(a){var k=key(q);return !k||a.some(function(x){return key(x).indexOf(k)>=0})}
-function split(list,pv){return el('div',{'class':'split'+(pv?' open':'')},[el('div',{'class':'left'},list),pv||el('aside',{'class':'pv'},[el('div',{'class':'empty',text:tab==='exam'?'左の一覧で、試験を受ける学生を選んでください。':'左の一覧で、見たい結果を選んでください。'})])])}
+function split(list,pv){return el('div',{'class':'split'+(pv?' open':'')},[el('div',{'class':'left'},list),pv||el('aside',{'class':'pv'},[el('div',{'class':'empty',text:tab==='result'?'左の一覧で、見たい結果を選んでください。':'左の一覧で、試験を受ける学生を選んでください。'})])])}
 function preview(title,sub,body,acts){var close=function(){move(function(){sel=null;item=null;ready=null;draw()})};
   return el('aside',{'class':'pv','aria-label':title},[el('div',{'class':'pvh'},[el('h2',{},[title,el('small',{text:sub})]),btn('一覧に戻る',close,'mt-btn--s back'),btn('閉じる',close,'mt-btn--s close')]),el('div',{'class':'pvb'},body),el('div',{'class':'pvf'},acts)])}
 function kv(rows){return el('dl',{'class':'kv'},[].concat.apply([],rows.filter(function(r){return r[1]}).map(function(r){return[el('dt',{text:r[0]}),el('dd',{'class':'pre',text:r[1]})]})))}
+
+/* 試験一覧：設定 → 参加者を選ぶ → 1人ずつ行う */
+var form0='';
+function planOf(id){return D.plans.filter(function(p){return p.id===id})[0]}
+function took(p,sid){return D.results.filter(function(r){return r['試験ID']===p.id&&r['学籍番号']===sid})[0]}
+function doneCount(p){return p.members.filter(function(m){return took(p,m.sid)}).length}
+function clear(){sel=null;ready=null;page=0;q='';cls='';only=''}
+function openForm(p){move(function(){clear();form=p?{id:p.id,seen:p.seen,title:p.title,level:p.level,minutes:p.minutes,sids:p.members.map(function(m){return m.sid})}:{id:'',seen:'',title:'',level:'A2',minutes:'10',sids:[]};form0=JSON.stringify(form);say('');draw()})}
+function planView(){var p=planOf(plan);return form?formView():p?runView(p):planList()}
+function planList(){
+  var rows=D.plans.filter(function(p){return p.state==='実施中'}).concat(D.plans.filter(function(p){return p.state!=='実施中'}));
+  return el('div',{},[head('試験一覧',[btn('試験を作る',function(){openForm()},'mt-btn--primary')]),
+    table('id',['試験','始めのレベル','時間','受けた人','状態'],rows,function(p){return[[el('button',{type:'button','class':'link',text:p.title}),el('span',{'class':'is-sub',text:p.at.slice(0,10)+'　'+p.by})],[p.level],[p.minutes+'分'],[doneCount(p)+' / '+p.members.length+'人'],[p.state==='実施中'?chip('実施中','info'):chip(p.state,'neutral')]]},
+      function(p){clear();plan=p.id;say('');draw()},'試験はまだありません。「試験を作る」で、試験名と参加者を決めてください。')])}
+
+/* 設定と参加者 */
+function stu(sid){return D.students.filter(function(s){return s.sid===sid})[0]}
+function person(sid){var p=planOf(form?form.id:plan);return stu(sid)||(p?p.members:[]).filter(function(m){return m.sid===sid})[0]||{sid:sid,id:sid,name:''}}
+function shown(){return D.students.filter(function(s){return(!cls||s.cls===cls)&&hit([s.sid,s.id,s.name,s.nick])})}
+function toggle(sid){var i=form.sids.indexOf(sid),p=planOf(form.id);
+  if(i>=0&&p&&took(p,sid)){failed(person(sid).name+' さんは、もう試験を受けているので外せません。');return}
+  if(i>=0)form.sids.splice(i,1);else form.sids.push(sid);draw();var c=$('c'+sid);if(c)c.focus({preventScroll:true})}
+function chooseList(){var rows=shown(),rest=rows.filter(function(s){return form.sids.indexOf(s.sid)<0});
+  return el('div',{id:'list'},[el('div',{'class':'acts',style:'margin:0 0 8px'},[btn('出ている'+rows.length+'人を全員入れる',function(){rest.forEach(function(s){form.sids.push(s.sid)});draw()},'mt-btn--s')]),
+    table('sid',['入れる','学生','クラス'],rows,function(s){return[[el('input',{type:'checkbox',id:'c'+s.sid,'aria-label':s.name+' '+s.id+' を入れる',checked:form.sids.indexOf(s.sid)>=0?'':null})],[s.name,el('span',{'class':'is-sub',text:s.nick+'　'+s.id})],[s.cls]]},function(s){toggle(s.sid)},'当てはまる学生はいません。')])}
+function saveForm(then){var f=form;call('webPlanSave',[f.id,f],function(r){form=null;moving=null;D.plans=r.plans;clear();plan=r.id;var t=f.title.trim()+' を保存しました。';if(then){then();say(t)}else{draw();say(t)}window.scrollTo(0,0)},failed)}
+function formView(){
+  var close=function(){move(function(){say('');draw()})},people=form.sids.map(person).sort(function(a,b){return a.id<b.id?-1:1});
+  var acts=moving?[notice('入力した内容を、まだ保存していません。','warning'),el('div',{'class':'acts'},[btn('保存して移る',function(){saveForm(moving)},'mt-btn--primary'),btn('保存しないで移る',function(){var f=moving;form=null;moving=null;f()}),btn('入力を続ける',function(){moving=null;draw()})])]
+    :[el('div',{'class':'acts'},[btn('保存する',function(){saveForm()},'mt-btn--primary'),btn('やめる',close)])];
+  return el('div',{},[head(form.id?'試験の設定と参加者を直す':'試験を作る'),el('div',{'class':'split both open'},[
+    el('div',{'class':'left'},[el('h2',{text:'参加する学生を選ぶ'}),search(D.students,function(s){return s.cls},chooseList),chooseList()]),
+    el('aside',{'class':'pv','aria-label':'試験の設定'},[el('div',{'class':'pvb'},[el('h3',{text:'試験の設定'}),el('div',{'class':'fields'},[
+      el('div',{'class':'wide'},[field('試験名',input(form,'title',{maxlength:60,placeholder:'例：2026年度 期末'}),null,true)]),
+      field('始めのレベル',select(START.map(function(x){return[x,x]}),form.level,function(v){form.level=v}),'試験のとき、1人ずつ変えられます。'),
+      field('時間（分）',input(form,'minutes',{inputmode:'numeric'}),'3〜30分。全員同じ時間です。')]),
+      el('h3',{text:'参加者リスト（'+people.length+'人）'}),people.length?el('ul',{'class':'people'},people.map(function(s){return el('li',{},[el('span',{},[s.name,el('span',{'class':'is-sub',text:s.id+'　'+(s.cls||'')})]),btn('外す',function(){toggle(s.sid)},'mt-btn--s')])})):el('p',{'class':'lead',text:'まだ選んでいません。'})]),
+      el('div',{'class':'pvf'},acts)])])])}
+
+/* 参加者リストから行う */
+var TOOK={todo:['まだ受けていない',function(r){return !r}],done:['受けた',function(r){return !!r}]};
+function runList(){var p=planOf(plan),rows=p.members.map(function(m){var s=stu(m.sid);return s||{sid:m.sid,id:m.id,name:m.name,cls:m.cls,nick:'',gone:true}}).filter(function(s){return(!cls||s.cls===cls)&&(!only||TOOK[only][1](took(p,s.sid)))&&hit([s.sid,s.id,s.name,s.nick])}).sort(function(a,b){return a.cls===b.cls?(a.id<b.id?-1:1):a.cls<b.cls?-1:1});
+  return table('sid',['学生','クラス','この試験'],rows,function(s){var r=took(p,s.sid);return[[el('button',{type:'button','class':'link',text:s.name}),el('span',{'class':'is-sub',text:s.nick+'　'+s.id})],[s.cls],r?[verdict(r),el('span',{'class':'is-sub',text:r['日時']})]:s.gone?[chip('在校生ではない','neutral')]:[chip('まだ','neutral')]]},
+    function(s){sel=s.sid;ready=null;R.level=p.level;say('');draw()},'当てはまる学生はいません。')}
+function setState(p,end){call('webPlanState',[p.id,end,p.seen],function(r){D.plans=r.plans;clear();draw();say(end?'終了にしました。':'もう一度開きました。')})}
+function runView(p){
+  var m=p.members.filter(function(x){return x.sid===sel})[0],s=m&&stu(sel),r=m&&took(p,sel),open=p.state==='実施中',pv=null;
+  if(m)pv=preview(s?s.name:m.name,(s?s.nick+'　':'')+m.id+'　'+(s?s.cls:m.cls),[
+    r?notice(r['日時']+' に受けました。もう一度行うと、結果がもう1件増えます。','info'):null,
+    el('h3',{text:'この学生の試験'}),el('div',{'class':'fields'},[field('始めのレベル',select(START.map(function(x){return[x,x]}),R.level,function(v){R.level=v;ready=null;draw()}),'話し始めの目安です。判定には使いません。')]),
+    past(sel).length?el('h3',{text:'これまでの試験'}):null].concat(past(sel).map(function(x){return el('p',{},[x['日時'].slice(0,10)+'　'+x['試験名']+'　',verdict(x)])})),
+    !open?[notice('この試験は終了しています。続けるときは「もう一度開く」を押してください。','info')]
+      :!s?[notice('学生台帳で、在校生ではなくなっています。試験は始められません。','warning')]
+      :ready?[notice('準備ができました。開いた画面で、本人とマイクを確かめて始めてください。終わったら「最新にする」を押すと、「受けた」に変わります。','ok'),el('div',{'class':'acts'},[el('a',{'class':'mt-btn mt-btn--primary',href:ready,target:'_blank',rel:'noopener',text:'試験の画面を開く'})])]
+      :[el('div',{'class':'acts'},[btn('試験を準備する',function(){call('webExam',[sel,{plan:p.id,level:R.level}],function(x){ready=x.url;say('');draw()},failed)},'mt-btn--primary')])]);
+  var n=doneCount(p);
+  return el('div',{},[head(p.title,[btn('試験一覧に戻る',function(){clear();plan=null;say('');draw()}),btn('設定と参加者を直す',function(){openForm(p)}),open?btn('終了にする',function(){setState(p,true)}):btn('もう一度開く',function(){setState(p,false)})]),
+    el('p',{'class':'lead',text:'始めのレベル '+p.level+'　'+p.minutes+'分　参加者 '+p.members.length+'人　'+p.state}),
+    el('div',{'class':'mt-stats'},Object.keys(TOOK).map(function(k){return el('button',{type:'button','class':'mt-stat','aria-pressed':String(only===k),onclick:function(){only=only===k?'':k;page=0;draw()}},[el('div',{'class':'mt-stat__label',text:TOOK[k][0]}),el('div',{'class':'mt-stat__value'},[String(k==='done'?n:p.members.length-n),el('small',{text:'人'})])])})),
+    split([search(p.members.map(function(x){return stu(x.sid)||x}),function(x){return x.cls},runList),runList()],pv)])}
 
 /* 試験をする */
 function past(sid){return D.results.filter(function(r){return r['学籍番号']===sid})}
@@ -84,12 +147,12 @@ function examView(){
     past(s.sid).length?el('h3',{text:'これまでの試験'}):null].concat(past(s.sid).map(function(r){return el('p',{},[r['日時'].slice(0,10)+'　'+r['試験名']+'　',verdict(r)])})),
     ready?[notice('準備ができました。開いた画面で、本人とマイクを確かめて始めてください。2時間使えます。','ok'),el('div',{'class':'acts'},[el('a',{'class':'mt-btn mt-btn--primary',href:ready,target:'_blank',rel:'noopener',text:'試験の画面を開く'})])]
       :[el('div',{'class':'acts'},[btn('試験を準備する',function(){call('webExam',[s.sid,F],function(r){ready=r.url;say('');draw()},failed)},'mt-btn--primary')])]);
-  return el('div',{},[head('試験をする'),split([search(D.students,function(s){return s.cls}),studentList()],pv)])}
+  return el('div',{},[head('試験をする'),el('p',{'class':'lead',text:'参加者リストを作らずに、1人ずつ行います。練習や試しに使ってください。'}),split([search(D.students,function(s){return s.cls},studentList),studentList()],pv)])}
 
 /* 結果 */
 var ONLY={wait:['先生の確認待ち',function(r){return !r['最終判定']}],check:['うち 要確認',function(r){return !r['最終判定']&&(r['要確認']||LEVELS.indexOf(r['AI判定'])<0)}]};
 function resultList(){return table('記録ID',['学生','試験','AI判定','最終判定'],D.results.filter(function(r){return(!cls||r['試験時のクラス']===cls)&&(!only||ONLY[only][1](r))&&hit([r['学籍番号'],r['学籍番号（WSDB）'],r['氏名'],nick(r)])}),function(r){
-  return[[el('button',{type:'button','class':'link',text:r['氏名']}),el('span',{'class':'is-sub',text:nick(r)+'　'+r['学籍番号（WSDB）']+'　'+r['試験時のクラス']})],[r['試験名'],el('span',{'class':'is-sub',text:r['日時']})],[r['AI判定']+' ',ONLY.check[1](r)?chip('要確認','warning'):null],r['最終判定']?[chip(r['最終判定'],'ok')]:[]]},
+  return[[el('button',{type:'button','class':'link',text:r['氏名']}),el('span',{'class':'is-sub',text:nick(r)+'　'+r['学籍番号（WSDB）']+'　'+r['試験時のクラス']})],[r['試験名']+' ',r['試験ID']?null:chip('試し','neutral'),el('span',{'class':'is-sub',text:r['日時']})],[r['AI判定']+' ',ONLY.check[1](r)?chip('要確認','warning'):null],r['最終判定']?[chip(r['最終判定'],'ok')]:[]]},
   function(r){move(function(){say('');open(r['記録ID'])})},D.results.length?'当てはまる結果はありません。':'結果はまだありません。')}
 function nick(r){var s=D.students.filter(function(x){return x.sid===r['学籍番号']})[0];return s?s.nick:''}
 function resultView(){
@@ -112,7 +175,7 @@ function resultView(){
       el('details',{},[el('summary',{text:'面接の進め方の記録を見る'}),el('p',{'class':'pre',text:item['進行の記録']||'記録はありません。'})]),
       el('h3',{text:'変更の記録'}),item.log.length?el('ul',{'class':'log'},item.log.map(function(l){return el('li',{},[el('small',{text:l.at+'　'+l.by}),el('span',{'class':'pre',text:l.what})])})):el('p',{'class':'lead',text:'変更はありません。'})],acts)}
   return el('div',{},[head('結果'),el('div',{'class':'mt-stats'},Object.keys(ONLY).map(function(k){return el('button',{type:'button','class':'mt-stat','aria-pressed':String(only===k),onclick:function(){only=only===k?'':k;page=0;draw()}},[el('div',{'class':'mt-stat__label',text:ONLY[k][0]}),el('div',{'class':'mt-stat__value'},[String(D.results.filter(ONLY[k][1]).length),el('small',{text:'件'})])])})),
-    split([search(D.results,function(r){return r['試験時のクラス']}),resultList()],pv)])}
+    split([search(D.results,function(r){return r['試験時のクラス']},resultList),resultList()],pv)])}
 
 /* 練習のリンク */
 function practiceView(){var out=null;

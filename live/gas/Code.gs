@@ -12,6 +12,9 @@ var START_LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1'];
 var EDIT = ['最終判定', '先生のメモ'];
 var LIST = ['記録ID', '日時', '試験名', '学籍番号', '学籍番号（WSDB）', '氏名', '試験時のクラス', 'AI判定', '要確認', '面接の状態', '最終判定'];
 var SHEET = '会話試験', LOG = '会話試験の変更記録', LOG_HEAD = ['日時', '記録ID', '変更した人', '内容'];
+// 試験の設定と参加者。参加者は学籍番号で台帳とつなぎ、選んだ時の氏名とクラスも記録に残す
+var PLAN = '試験の予定', PLAN_HEAD = ['試験ID', '試験名', '始めのレベル', '時間（分）', '状態', '作成日時', '作成者', '更新日時', '更新者'];
+var MEMBER = '試験の参加者', MEMBER_HEAD = ['試験ID', '学籍番号', '学籍番号（WSDB）', '氏名', '選んだ時のクラス', '状態'];
 
 function doGet(e) {
   var p = e && e.parameter && e.parameter.p;
@@ -81,9 +84,13 @@ function terms_(p) {
 /** 1人分の試験。画面から来るのは学籍番号だけにし、氏名などは台帳から引く */
 function webExam(sid, p) {
   guard_();
-  var t = terms_(p), s = slStudent_(sid);
+  var id = String(p && p.plan || ''), pl = id ? plan_(id) : null;
+  // 参加者リストからの試験は、試験名と時間を設定のとおりにする。始めのレベルだけ、その学生に合わせて変えられる
+  var t = terms_(pl ? { title: pl['試験名'], level: p.level, minutes: pl['時間（分）'] } : p), s = slStudent_(sid);
+  if (pl && pl['状態'] !== '実施中') throw new Error('この試験は終了しています。続けるときは「もう一度開く」を押してください。');
+  if (pl && !members_(id).some(function (m) { return s && m['学籍番号'] === s.sid; })) throw new Error('この学生は、この試験の参加者に入っていません。「最新にする」を押してください。');
   if (!s || !s.on) throw new Error('在校生を選んでください。');
-  return JSON.stringify({ url: ticket_({ kind: 'exam', title: t.title, level: t.level, minutes: t.minutes, expires: Date.now() / 1000 + 2 * 3600, sid: s.sid, wsdb: s.id, name: s.name, nick: s.nick, cls: s.cls }) });
+  return JSON.stringify({ url: ticket_({ kind: 'exam', title: t.title, level: t.level, minutes: t.minutes, expires: Date.now() / 1000 + 2 * 3600, plan: id, sid: s.sid, wsdb: s.id, name: s.name, nick: s.nick, cls: s.cls }) });
 }
 /** 練習のリンク。このアプリの画面を開くリンクなので、学校のアカウントで入った人だけが使える */
 function webPractice(p) {
@@ -113,6 +120,94 @@ function practicePage_(p) {
   return t.evaluate().setTitle('会話の練習').addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
 
+/* ---------- 試験の設定と参加者 ---------- */
+function now_() { return Utilities.formatDate(new Date(), 'Asia/Tokyo', 'yyyy/MM/dd HH:mm:ss'); }
+/** シートの一番下に、文字のまま足す。シートがなければ見出しを付けて作る */
+function add_(name, headRow, rows) {
+  if (!rows.length) return;
+  var ss = SpreadsheetApp.getActive(), sh = ss.getSheetByName(name);
+  if (!sh) { sh = ss.insertSheet(name); sh.appendRow(headRow); }
+  var at = sh.getLastRow() + 1, lack = at + rows.length - 1 - sh.getMaxRows();
+  if (lack > 0) sh.insertRowsAfter(sh.getMaxRows(), lack);
+  sh.getRange(at, 1, rows.length, headRow.length).setNumberFormat('@').setValues(rows);
+}
+function put_(t, r, h, v) { t.sh.getRange(r.__row, t.head.indexOf(h) + 1).setNumberFormat('@').setValue(v); r[h] = v; }
+function rows_(name) { var t = table_(name); return t ? t.rows : []; }
+function plan_(id) {
+  var r = rows_(PLAN).filter(function (x) { return x['試験ID'] === String(id); })[0];
+  if (!r) throw new Error('この試験が見つかりません。「最新にする」を押してください。');
+  return r;
+}
+function members_(id) { return rows_(MEMBER).filter(function (m) { return m['試験ID'] === String(id) && m['状態'] === '参加'; }); }
+function plans_() {
+  var by = {};
+  rows_(MEMBER).forEach(function (m) { if (m['状態'] === '参加') (by[m['試験ID']] = by[m['試験ID']] || []).push({ sid: m['学籍番号'], id: m['学籍番号（WSDB）'], name: m['氏名'], cls: m['選んだ時のクラス'] }); });
+  return rows_(PLAN).filter(function (r) { return r['試験ID']; }).reverse().map(function (r) {
+    return { id: r['試験ID'], title: r['試験名'], level: r['始めのレベル'], minutes: r['時間（分）'], state: r['状態'], at: r['作成日時'], by: r['作成者'], seen: r['更新日時'], members: by[r['試験ID']] || [] };
+  });
+}
+function planLock_(id, seen, f) {
+  var u = guard_(), lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var t = table_(PLAN), r = id ? plan_(id) : null;
+    if (r && String(seen || '') !== r['更新日時']) throw new Error('この試験は、画面を開いたあとに、ほかの人が直しています。「最新にする」を押して、内容を確かめてからもう一度直してください。');
+    var by = staffName_(u), at = now_(), key = f(t, r, by, at);
+    SpreadsheetApp.flush();
+    return JSON.stringify({ id: key, plans: plans_() });
+  } finally { lock.releaseLock(); }
+}
+/** 試験を作る・直す。p＝{title, level, minutes, sids, seen}。id が空なら新しく作る */
+function webPlanSave(id, p) {
+  guard_();
+  p = p || {};
+  var t0 = terms_(p), sids = (Array.isArray(p.sids) ? p.sids : []).map(String).filter(function (x, i, a) { return a.indexOf(x) === i; });
+  if (!sids.length) throw new Error('参加する学生を1人以上選んでください。');
+  return planLock_(id, p.seen, function (t, r, by, at) {
+    if (rows_(PLAN).some(function (x) { return x['試験名'] === t0.title && x['試験ID'] !== String(id || ''); })) throw new Error('同じ名前の試験があります。違う名前にしてください。');
+    var key = id ? String(id) : Utilities.getUuid().slice(0, 8), old = id ? members_(id) : [], what = [], all = slStudents_();
+    var add = sids.filter(function (x) { return !old.some(function (m) { return m['学籍番号'] === x; }); }).map(function (x) {
+      var s = all.filter(function (y) { return y.sid === x && y.on; })[0];
+      if (!s) throw new Error('在校生ではない学生が入っています。「最新にする」を押して、選び直してください。');
+      return s;
+    });
+    var out = old.filter(function (m) { return sids.indexOf(m['学籍番号']) < 0; });
+    var done = rows_(SHEET).filter(function (x) { return id && x['試験ID'] === key; }).map(function (x) { return x['学籍番号']; });
+    out.forEach(function (m) { if (done.indexOf(m['学籍番号']) >= 0) throw new Error(m['氏名'] + ' さんは、もう試験を受けているので外せません。'); });
+    if (!r) {
+      add_(PLAN, PLAN_HEAD, [[key, t0.title, t0.level, String(t0.minutes), '実施中', at, by, at, by]]);
+      what.push('試験を作成：' + t0.title);
+    } else {
+      [['試験名', t0.title], ['始めのレベル', t0.level], ['時間（分）', String(t0.minutes)]].forEach(function (x) {
+        if (r[x[0]] === x[1]) return;
+        what.push(x[0] + '：' + r[x[0]] + ' → ' + x[1]);
+        put_(t, r, x[0], x[1]);
+      });
+    }
+    if (out.length) {
+      var mt = table_(MEMBER);
+      out.forEach(function (m) { put_(mt, m, '状態', '取消'); });
+      what.push('参加者から外した：' + out.map(function (m) { return m['学籍番号（WSDB）'] + ' ' + m['氏名']; }).join('、'));
+    }
+    add_(MEMBER, MEMBER_HEAD, add.map(function (s) { return [key, s.sid, s.id, s.name, s.cls, '参加']; }));
+    if (add.length) what.push('参加者に入れた：' + add.map(function (s) { return s.id + ' ' + s.name; }).join('、'));
+    if (r && what.length) { put_(t, r, '更新日時', at); put_(t, r, '更新者', by); }
+    if (what.length) add_(LOG, LOG_HEAD, [[at, key, by, what.join('\n')]]);
+    return key;
+  });
+}
+/** 終了にする・もう一度開く。試験は消さない */
+function webPlanState(id, end, seen) {
+  return planLock_(String(id || '-'), seen, function (t, r, by, at) {
+    var v = end ? '終了' : '実施中';
+    if (r['状態'] !== v) {
+      add_(LOG, LOG_HEAD, [[at, r['試験ID'], by, '状態：' + r['状態'] + ' → ' + v]]);
+      put_(t, r, '状態', v); put_(t, r, '更新日時', at); put_(t, r, '更新者', by);
+    }
+    return r['試験ID'];
+  });
+}
+
 /* ---------- 結果 ---------- */
 function table_(name) {
   var sh = SpreadsheetApp.getActive().getSheetByName(name);
@@ -121,7 +216,7 @@ function table_(name) {
   LIST.concat(EDIT, ['更新日時', '更新者']).forEach(function (h) { if (name === SHEET && head.indexOf(h) < 0) throw new Error('シート「' + SHEET + '」に見出し「' + h + '」がありません。'); });
   return { sh: sh, head: head, rows: v.map(function (r, i) { var o = { __row: i + 2 }; head.forEach(function (h, k) { o[h] = r[k]; }); return o; }) };
 }
-function brief_(r) { var o = {}; LIST.forEach(function (h) { o[h] = r[h]; }); return o; }
+function brief_(r) { var o = {}; LIST.forEach(function (h) { o[h] = r[h]; }); o['試験ID'] = r['試験ID'] || ''; return o; } // 試験IDの列は、前の版で作ったシートにはない
 function find_(t, id) {
   var r = t && t.rows.filter(function (x) { return x['記録ID'] === String(id); })[0];
   if (!r) throw new Error('この結果が見つかりません。「最新にする」を押してください。');
@@ -137,6 +232,7 @@ function webLoad() {
   var u = guard_(), t = table_(SHEET);
   return JSON.stringify({
     user: staffName_(u),
+    plans: plans_(),
     students: slStudents_(true).filter(function (s) { return s.on; }).map(function (s) { return { sid: s.sid, id: s.id, name: s.name, nick: s.nick, cls: s.cls, term: s.term, grade: s.grade }; }),
     results: t ? t.rows.filter(function (r) { return r['記録ID']; }).reverse().map(brief_) : []
   });
@@ -151,20 +247,17 @@ function webResultSave(id, p) {
   try {
     var t = table_(SHEET), r = find_(t, id), what = [];
     if (String(p.seen || '') !== r['更新日時']) throw new Error('この結果は、画面を開いたあとに、ほかの人が直しています。「最新にする」を押して、内容を確かめてからもう一度直してください。');
-    var fin = String(p['最終判定'] || ''), at = Utilities.formatDate(new Date(), 'Asia/Tokyo', 'yyyy/MM/dd HH:mm:ss'), by = staffName_(u);
+    var fin = String(p['最終判定'] || ''), at = now_(), by = staffName_(u);
     if (fin && LEVELS.concat('判定しない').indexOf(fin) < 0) throw new Error('最終判定を選び直してください。');
-    var put = function (h, v) { t.sh.getRange(r.__row, t.head.indexOf(h) + 1).setNumberFormat('@').setValue(v); r[h] = v; };
     EDIT.forEach(function (h) {
       var v = String(p[h] || '').trim().slice(0, 2000);
       if (v === r[h]) return;
       what.push(h + '：' + (r[h] || '（空欄）') + ' → ' + (v || '（空欄）'));
-      put(h, v);
+      put_(t, r, h, v);
     });
     if (what.length) {
-      put('更新日時', at); put('更新者', by);
-      var ss = SpreadsheetApp.getActive(), lg = ss.getSheetByName(LOG);
-      if (!lg) { lg = ss.insertSheet(LOG); lg.appendRow(LOG_HEAD); }
-      lg.getRange(lg.getLastRow() + 1, 1, 1, 4).setNumberFormat('@').setValues([[at, r['記録ID'], by, what.join('\n')]]);
+      put_(t, r, '更新日時', at); put_(t, r, '更新者', by);
+      add_(LOG, LOG_HEAD, [[at, r['記録ID'], by, what.join('\n')]]);
       SpreadsheetApp.flush();
     }
     return JSON.stringify({ item: detail_(r), row: brief_(r) });
