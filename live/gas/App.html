@@ -119,7 +119,7 @@ function practiceView(){var out=null;
   if(link)out=el('div',{'class':'stack'},[notice('リンクを作りました。'+link.until+' まで使えます。クラスのチャットなどで学生に送ってください。','ok'),el('p',{'class':'url',id:'url',text:link.url}),el('div',{'class':'acts'},[btn('リンクをコピーする',function(){
     navigator.clipboard.writeText(link.url).then(function(){say('リンクをコピーしました。')},function(){var r=document.createRange();r.selectNodeContents($('url'));var s=getSelection();s.removeAllRanges();s.addRange(r);say(document.execCommand('copy')?'リンクをコピーしました。':'コピーできませんでした。色の付いた文字を長押しか右クリックでコピーしてください。','info')})})])]);
   return el('div',{'class':'narrow'},[el('div',{'class':'head'},[el('h1',{'class':'page-title',text:'練習のリンク'})]),
-    el('p',{'class':'lead',text:'学生が自分のスマートフォンで練習するためのリンクです。結果は学生の画面にだけ出し、学校には残りません。リンクを知っている人はだれでも使えるので、学外に広げないでください。'}),
+    el('p',{'class':'lead',text:'学生が自分のスマートフォンで練習するためのリンクです。結果は学生の画面にだけ出し、学校には残りません。学校のアカウントで入った人だけが使えます。'}),
     el('div',{'class':'fields'},[el('div',{'class':'wide'},[field('名前',input(P,'title',{maxlength:60}),null,true)]),field('始めのレベル',select(START.map(function(x){return[x,x]}),P.level,function(v){P.level=v;link=null;draw()})),field('時間（分）',input(P,'minutes',{inputmode:'numeric'}),'3〜30分'),field('使える日数',input(P,'days',{inputmode:'numeric'}),'1〜90日')]),
     el('div',{'class':'acts'},[btn('リンクを作る',function(){call('webPractice',[P],function(r){link=r;say('');draw()})},'mt-btn--primary')]),out?el('div',{style:'margin-top:16px'},[out]):null])}
 load();

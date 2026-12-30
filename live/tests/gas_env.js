@@ -26,8 +26,10 @@ module.exports = function (opt) {
     AdminDirectory: { Members: { hasMember: (g, u) => ({ isMember: g === 'teachers@example.com' && u === 'teacher@example.com' }) }, Users: { get: () => ({ name: { familyName: '見本', givenName: '先生' } }) } },
     CacheService: { getScriptCache: () => ({ get: (k) => cache[k] || null, put: (k, v) => { cache[k] = v; } }) },
     PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => ({ TALK_URL: opt.url || 'https://talk.example', TICKET_SECRET: opt.secret, LEDGER_ID: 'ledger', STAFF_GROUPS: 'office@example.com, teachers@example.com' })[k] }) },
+    ScriptApp: { getService: () => ({ getUrl: () => 'https://script.example/exec' }) },
     LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
     Utilities: { Charset: { UTF_8: 'utf8' }, base64EncodeWebSafe: b64,
+      base64DecodeWebSafe: (s) => Buffer.from(s, 'base64url'), newBlob: (b) => ({ getDataAsString: () => b.toString('utf8') }),
       computeHmacSha256Signature: (v, k) => [...crypto.createHmac('sha256', k).update(v).digest()].map((x) => (x > 127 ? x - 256 : x)),
       formatDate: (d, z, f) => { const p = new Date(d.getTime() + 9 * 3600e3).toISOString(); return f.replace('yyyy', p.slice(0, 4)).replace('MM', p.slice(5, 7)).replace('dd', p.slice(8, 10)).replace('HH', p.slice(11, 13)).replace('mm', p.slice(14, 16)).replace('ss', p.slice(17, 19)); } },
   };

@@ -136,7 +136,7 @@ def test_rejects_bad_tickets():
         good = ticket()
         assert c.post("/api/ticket", json={"ticket": good}).json()["name"] == "MIHON TARO"
         assert "level" not in c.post("/api/ticket", json={"ticket": good}).json()
-        for bad in ("", "a.b", "あ.い", good[:-2] + "xx", "x" + good, ticket(expires=1)):
+        for bad in ("", "a.b", "あ.い", good[:-2] + "xx", "x" + good, ticket(expires=1), ticket(expires=time.time() + 86400)):
             assert c.post("/api/ticket", json={"ticket": bad}).status_code == 404
             with c.websocket_connect("/ws") as ws:
                 ws.send_json({"ticket": bad})
@@ -205,3 +205,4 @@ def test_ticket_and_sheet_match_the_staff_app():
     t = tickets.read(out["exam"])
     assert (t.kind, t.sid, t.name, t.nick, t.cls, t.level) == ("exam", "2504001", "MIHON TARO", "タロウ", "D1組", "B1")
     assert tickets.read(out["practice"]).kind == "practice"
+    assert tickets.read(out["link"]) is None  # 先生が配るリンクの文字だけでは、会話を始められない

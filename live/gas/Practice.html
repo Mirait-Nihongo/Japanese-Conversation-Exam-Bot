@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><base target="_top"><title>会話の練習</title>
+<?!= include_('Styles'); ?>
+<style>
+main{max-width:640px;margin:0 auto;padding:var(--space-24) var(--space-16);font-size:16px;line-height:2.1}
+h1{font-size:24px;line-height:1.8;margin:0}
+rt{font-size:.55em;font-weight:400}
+a.mt-btn{display:flex;min-height:56px;margin-top:var(--space-24);font-size:17px;text-decoration:none}
+.mt a.mt-btn--primary{color:var(--text-white)}
+</style></head>
+<body class="mt">
+<header class="mt-header"><span class="mt-header__name">みらいTO日本語学院　会話</span></header>
+<main>
+<? if (r.error === 'account') { ?>
+<div class="mt-notice mt-notice--danger" id="error"><ruby>学校<rt>がっこう</rt></ruby>の アカウントで <ruby>入<rt>はい</rt></ruby>ってください。</div>
+<? } else if (r.error) { ?>
+<div class="mt-notice mt-notice--danger" id="error">このリンクは <ruby>使<rt>つか</rt></ruby>えません。<ruby>先生<rt>せんせい</rt></ruby>に <ruby>聞<rt>き</rt></ruby>いてください。</div>
+<? } else { ?>
+<h1><?= r.title ?></h1>
+<p>AIと <ruby>日本語<rt>にほんご</rt></ruby>で <ruby>話<rt>はな</rt></ruby>します。<ruby>約<rt>やく</rt></ruby><?= r.minutes ?><ruby>分<rt>ふん</rt></ruby>です。</p>
+<a class="mt-btn mt-btn--primary" id="go" href="<?= r.url ?>"><span><ruby>練習<rt>れんしゅう</rt></ruby>の <ruby>画面<rt>がめん</rt></ruby>を <ruby>開<rt>ひら</rt></ruby>く</span></a>
+<? } ?>
+</main></body></html>

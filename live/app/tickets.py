@@ -14,6 +14,9 @@ from pydantic import BaseModel, Field, ValidationError, model_validator
 from . import config
 
 
+MAX_AHEAD = 2 * 3600 + 300  # 受験票は長くて2時間。これより先の期限のものは受け付けない
+
+
 class Ticket(BaseModel):
     kind: Literal["exam", "practice"]
     title: str = Field(min_length=1, max_length=60)
@@ -58,4 +61,4 @@ def read(token: str) -> Ticket | None:
         ticket = Ticket.model_validate_json(base64.urlsafe_b64decode(body + "=" * (-len(body) % 4)))
     except (ValidationError, binascii.Error):
         return None
-    return ticket if ticket.expires > time.time() else None
+    return ticket if 0 < ticket.expires - time.time() <= MAX_AHEAD else None

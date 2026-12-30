@@ -13,7 +13,9 @@ var EDIT = ['最終判定', '先生のメモ'];
 var LIST = ['記録ID', '日時', '試験名', '学籍番号', '学籍番号（WSDB）', '氏名', '試験時のクラス', 'AI判定', '要確認', '面接の状態', '最終判定'];
 var SHEET = '会話試験', LOG = '会話試験の変更記録', LOG_HEAD = ['日時', '記録ID', '変更した人', '内容'];
 
-function doGet() {
+function doGet(e) {
+  var p = e && e.parameter && e.parameter.p;
+  if (p) return practicePage_(p);
   var t = HtmlService.createTemplateFromFile('App');
   return t.evaluate().setTitle('会話試験').addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
@@ -55,10 +57,18 @@ function prop_(k) {
   return v;
 }
 /** サーバーの app/tickets.py と同じ形：base64url(JSON) + "." + base64url(HMAC-SHA256) */
-function ticket_(o) {
+function sign_(o) {
   var b = Utilities.base64EncodeWebSafe(JSON.stringify(o), Utilities.Charset.UTF_8).replace(/=+$/, '');
   var s = Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature(b, prop_('TICKET_SECRET'), Utilities.Charset.UTF_8)).replace(/=+$/, '');
-  return prop_('TALK_URL').replace(/\/+$/, '') + '/#' + b + '.' + s;
+  return b + '.' + s;
+}
+function ticket_(o) { return prop_('TALK_URL').replace(/\/+$/, '') + '/#' + sign_(o); }
+/** sign_ で作った文字を確かめて中身を返す。書き換えられていれば null */
+function unsign_(v) {
+  try {
+    var b = String(v).split('.')[0], o = JSON.parse(Utilities.newBlob(Utilities.base64DecodeWebSafe(b)).getDataAsString('UTF-8'));
+    return sign_(o) === String(v) ? o : null;
+  } catch (e) { return null; }
 }
 function terms_(p) {
   p = p || {};
@@ -75,13 +85,32 @@ function webExam(sid, p) {
   if (!s || !s.on) throw new Error('在校生を選んでください。');
   return JSON.stringify({ url: ticket_({ kind: 'exam', title: t.title, level: t.level, minutes: t.minutes, expires: Date.now() / 1000 + 2 * 3600, sid: s.sid, wsdb: s.id, name: s.name, nick: s.nick, cls: s.cls }) });
 }
-/** 練習のリンク。学生の情報は入れない。リンクを知っている人はだれでも使えるので、期限を付ける */
+/** 練習のリンク。このアプリの画面を開くリンクなので、学校のアカウントで入った人だけが使える */
 function webPractice(p) {
   guard_();
   var t = terms_(p), days = Number(p.days);
   if (!(days >= 1 && days <= 90) || days % 1) throw new Error('使える日数は1〜90日で入れてください。');
   var end = Date.now() + days * 86400000;
-  return JSON.stringify({ url: ticket_({ kind: 'practice', title: t.title, level: t.level, minutes: t.minutes, expires: end / 1000 }), until: Utilities.formatDate(new Date(end), 'Asia/Tokyo', 'yyyy/MM/dd HH:mm') });
+  var url = ScriptApp.getService().getUrl();
+  if (!url) throw new Error('ウェブアプリとして公開してから、リンクを作ってください。');
+  return JSON.stringify({ url: url + '?p=' + sign_({ kind: 'link', title: t.title, level: t.level, minutes: t.minutes, expires: end / 1000 }), until: Utilities.formatDate(new Date(end), 'Asia/Tokyo', 'yyyy/MM/dd HH:mm') });
+}
+/** 学校のアカウントか。公開の設定（ドメイン内）を間違えても、外の人に開かせない */
+function inSchool_() {
+  var d = function (x) { return String(x || '').trim().toLowerCase().split('@')[1] || ''; }, u = d(me_());
+  return !!u && u === d(Session.getEffectiveUser().getEmail());
+}
+/** 学生が練習のリンクを開いた画面。確かめてから、1時間だけ使える受験票を渡す */
+function practiceUrl_(p) {
+  if (!inSchool_()) return { error: 'account' };
+  var o = unsign_(p);
+  if (!o || o.kind !== 'link' || !(o.expires > Date.now() / 1000)) return { error: 'link' };
+  return { title: o.title, minutes: o.minutes, url: ticket_({ kind: 'practice', title: o.title, level: o.level, minutes: o.minutes, expires: Date.now() / 1000 + 3600 }) };
+}
+function practicePage_(p) {
+  var t = HtmlService.createTemplateFromFile('Practice');
+  t.r = practiceUrl_(p);
+  return t.evaluate().setTitle('会話の練習').addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
 
 /* ---------- 結果 ---------- */
