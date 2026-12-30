@@ -170,6 +170,7 @@ function resultView(){
       el('h3',{text:'AIの判定（参考）'}),kv([['判定',item['AI判定']],['2回の評価',item['各評価']],['確信度',item['確信度']],['総評',item['総評']],['試験名',item['試験名']],['始めのレベル',item['始めのレベル']],['会話',item['会話時間（分）']+'分　'+item['面接の状態']]]),
       el('h3',{text:'下限と上限'}),kv([['下限の根拠',item['下限の根拠']],['上限の根拠',item['上限の根拠']],['機能',item['機能']],['場面・話題',item['場面・話題']],['テキストの型',item['テキストの型']]]),
       el('h3',{text:'話し言葉の質（参照枠）'}),kv(ASPECTS.concat('発音（参考）').map(function(a){return[a,item[a]]})),
+      el('h3',{text:'AIが補って理解した所'}),item['補いの記録']?el('div',{},[kv([['通じやすさ',item['通じやすさ']],['面接官の助け',item['面接官の助け']]]),el('p',{'class':'pre',text:item['補いの記録']})]):el('p',{'class':'lead',text:'記録はありません。'}),
       el('h3',{text:'学生へ'}),kv([['できたこと',item['できたこと']],['助言',item['学生への助言']]]),
       el('h3',{text:'会話ログ'}),el('details',{},[el('summary',{text:'文字起こしを見る'}),el('p',{'class':'pre',text:item['会話ログ']})]),
       el('details',{},[el('summary',{text:'面接の進め方の記録を見る'}),el('p',{'class':'pre',text:item['進行の記録']||'記録はありません。'})]),

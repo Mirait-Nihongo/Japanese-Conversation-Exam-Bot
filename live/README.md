@@ -78,6 +78,7 @@ gcloud run deploy kaiwa-shiken --source . --region asia-northeast1 --allow-unaut
 |---|---|
 | 結果をシートに保存できなかった | Cloud Run のログで「未保存の試験結果」を探す。1件分がすべて入っている |
 | AI判定が「評価失敗」 | 会話ログは残っているので、読んで最終判定を入れる |
+| 「要確認」の理由が「AIが補って理解した所が多い」 | 結果の「AIが補って理解した所」を読み、数え方が妥当かを見て最終判定を入れる。補い方の決まりは `app/evaluator.py` の `PROMPT` |
 | 面接官の返事が早すぎる・遅すぎる | `app/protocol.py` の `SILENCE_MS`（話し終わりとみなすまでの長さ）を変える |
 | モデルが終了した | 環境変数 `LIVE_MODEL`・`DIRECTOR_MODEL`・`RATER_MODEL` で変える |
 

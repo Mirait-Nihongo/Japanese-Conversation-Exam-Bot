@@ -86,6 +86,8 @@ def test_exam_runs_to_the_end_and_saves(monkeypatch):
     assert "caption" not in types_of(got) and "result" not in types_of(got)  # 学生の前の画面に出さない
     row = saved[0]
     assert (row["学籍番号"], row["氏名"], row["AI判定"], row["要確認"], row["面接の状態"]) == ("2504001", "MIHON TARO", "A2", "", "完了")
+    assert "聞こえたまま: きのう ともだち 名古屋 いくました" in row["補いの記録"] and "補えば伝わる" in row["補いの記録"]
+    assert row["通じやすさ"] == "ときどき補いが必要 / ときどき補いが必要" and "聞き返し2回" in row["面接官の助け"]
     assert "学生: " in row["会話ログ"] and "面接官: " in row["会話ログ"]
     sent = [n for n, _ in gem.notes]
     assert sent[0] == protocol.OPENING and sent[-1] == protocol.CLOSING
@@ -152,6 +154,7 @@ def turns(n=60):
     ([rating("B1"), rating("A2")], "A2", True),
     ([rating("B1", "低"), rating("B1")], "B1", True),
     ([rating("B1"), ValueError(), ValueError()], "B1", True),
+    ([rating("B1"), rating("B1", clarity="しばしば補いが必要")], "B1", True),
 ])
 def test_two_ratings(monkeypatch, ratings, level, review):
     real = asyncio.sleep
@@ -225,10 +228,11 @@ def test_old_sheet_gets_missing_header():
             assert r == 1 and c <= self.col_count
             self.head[c - 1:c] = [v]
 
-    ws = Ws(results.HEADER[:-1])
-    results._fit_header(ws)
-    results._fit_header(ws)
-    assert ws.head == results.HEADER
+    for old in ("更新者", "試験ID"):  # 前の版と、その前の版のシート
+        ws = Ws(results.HEADER[:results.HEADER.index(old) + 1])
+        results._fit_header(ws)
+        results._fit_header(ws)
+        assert ws.head == results.HEADER
     for bad in ([], results.HEADER[:-1] + ["先生が足した列"], ["x"] + results.HEADER[1:]):
         with pytest.raises(RuntimeError):
             results._fit_header(Ws(bad))

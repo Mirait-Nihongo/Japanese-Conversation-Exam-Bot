@@ -16,9 +16,11 @@ def tone(sec, hz=220):
     return (np.sin(2 * np.pi * hz * t) * 6000).astype("<i2").tobytes()
 
 
-def rating(level="A2", confidence="高"):
+def rating(level="A2", confidence="高", clarity="ときどき補いが必要"):
     a = {"evidence": "友達と名古屋へ行きました", "level": level, "comment": "短い文で伝えられる"}
-    return {"floor_evidence": "休みの日の出来事を文で話せた", "ceiling_evidence": "理由の説明で文が短くなった", "functions": "説明する",
+    gap = {"at": "1:20", "heard": "きのう ともだち 名古屋 いくました", "log_text": "昨日友達と名古屋へ行きました。", "meaning": "昨日、友達と名古屋へ行った",
+           "cause": "文法・語の誤り", "clarity": "補えば伝わる", "counted": "A2の証拠には数え、B1の証拠には数えない"}
+    return {"gaps": [gap], "clarity": clarity, "help_used": "聞き返し2回。やさしく言い直すと答えられた。", "floor_evidence": "休みの日の出来事を文で話せた", "ceiling_evidence": "理由の説明で文が短くなった", "functions": "説明する",
             "contexts": "日常", "text_type": "文", "range": a, "accuracy": a, "fluency": a, "interaction": a, "coherence": a,
             "pronunciation": "聞き取りやすい", "can_do": ["休みの日のことを話すことができる", "国や住んでいる町を言うことができる"],
             "level": level, "confidence": confidence, "confidence_reason": "話題が十分", "teacher_summary": "身近な話題は文で話せる。理由の説明が次の課題。",

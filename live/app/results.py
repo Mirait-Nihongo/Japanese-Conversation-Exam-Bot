@@ -11,7 +11,7 @@ import gspread
 from google.oauth2 import service_account
 
 from . import config
-from .evaluator import Evaluation, aspect_cells
+from .evaluator import Evaluation, aspect_cells, gap_text
 from .framework import ASPECTS
 from .interview import Interview, format_log
 from .tickets import Ticket
@@ -23,7 +23,8 @@ SHEET = "会話試験"
 HEADER = ["記録ID", "日時", "試験名", "学籍番号", "学籍番号（WSDB）", "氏名", "試験時のクラス", "始めのレベル",
           "AI判定", "要確認", "確認の理由", "各評価", "確信度", "下限の根拠", "上限の根拠", "機能", "場面・話題", "テキストの型",
           *ASPECTS.values(), "発音（参考）", "できたこと", "総評", "学生への助言", "会話時間（分）", "面接の状態",
-          "進行の記録", "会話ログ", "最終判定", "先生のメモ", "更新日時", "更新者", "試験ID"]
+          "進行の記録", "会話ログ", "最終判定", "先生のメモ", "更新日時", "更新者", "試験ID",
+          "通じやすさ", "面接官の助け", "補いの記録"]
 CELL_MAX = 49000  # スプレッドシートの1セルは5万字まで
 
 
@@ -46,6 +47,7 @@ def build_row(ticket: Ticket, iv: Interview, ev: Evaluation) -> list:
             "確信度": f"{r.confidence} {r.confidence_reason}", "下限の根拠": r.floor_evidence, "上限の根拠": r.ceiling_evidence,
             "機能": r.functions, "場面・話題": r.contexts, "テキストの型": r.text_type,
             **dict(zip(ASPECTS.values(), aspect_cells(r))), "発音（参考）": r.pronunciation,
+            "通じやすさ": ev.clarity, "面接官の助け": r.help_used, "補いの記録": gap_text(r),
             "できたこと": "\n".join(r.can_do), "総評": r.teacher_summary,
             "学生への助言": "\n".join(["良かった点", *r.student_good, "次の練習", *r.student_next]),
         }
