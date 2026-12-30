@@ -1,0 +1,6 @@
+google-genai==3.12.0
+fastapi==0.170.4
+uvicorn[standard]==0.58.0
+gspread==6.2.1
+google-auth==2.63.7
+numpy

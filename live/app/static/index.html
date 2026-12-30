@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>会話</title>
+<link rel="stylesheet" href="/static/tokens.css">
+<link rel="stylesheet" href="/static/bundle.css">
+<link rel="stylesheet" href="/static/talk.css">
+</head>
+<body class="mt">
+<header class="mt-header"><span class="mt-header__name">みらいTO日本語学院　会話</span></header>
+<main>
+  <section id="loading"><p>読み込み中…</p></section>
+
+  <!-- 試験: 先生が操作する -->
+  <section id="exam-ready" hidden>
+    <h1 class="page-title" id="ex-title"></h1>
+    <p class="who"><b id="ex-name"></b><span id="ex-sub"></span></p>
+    <ol class="steps">
+      <li>学生が本人か確かめます。</li>
+      <li>「マイクを確かめる」を押し、学生に一言話してもらいます。棒が動けば使えます。</li>
+      <li>「試験を始める」を押します。相手の声が先に話しかけます。</li>
+    </ol>
+    <p>会話は約<span id="ex-min"></span>分です。学生に、声が録音され、AIの評価に使われることを伝えてください。</p>
+  </section>
+
+  <!-- 練習: 学生が自分のスマホで使う -->
+  <section id="practice-ready" class="easy" hidden>
+    <h1><ruby>会話<rt>かいわ</rt></ruby>の <ruby>練習<rt>れんしゅう</rt></ruby></h1>
+    <p>AIと <ruby>日本語<rt>にほんご</rt></ruby>で <ruby>話<rt>はな</rt></ruby>します。<br><ruby>約<rt>やく</rt></ruby><span id="pr-min"></span><ruby>分<rt>ふん</rt></ruby>です。</p>
+    <p>イヤホンを <ruby>使<rt>つか</rt></ruby>うと よく <ruby>聞<rt>き</rt></ruby>こえます。<br>
+    あなたの <ruby>声<rt>こえ</rt></ruby>は Google の AIに <ruby>送<rt>おく</rt></ruby>ります。<ruby>名前<rt>なまえ</rt></ruby>や <ruby>結果<rt>けっか</rt></ruby>は <ruby>残<rt>のこ</rt></ruby>しません。</p>
+    <label class="mt-field"><span class="big"><ruby>呼<rt>よ</rt></ruby>んでほしい <ruby>名前<rt>なまえ</rt></ruby></span>
+      <input class="mt-input" id="call" maxlength="30" autocomplete="off" placeholder="カタカナ"></label>
+  </section>
+
+  <div id="ready-acts" hidden>
+    <div class="meter" id="meter" hidden role="img" aria-label="マイクの音の大きさ"><i></i></div>
+    <div id="note" role="alert"></div>
+    <div class="acts">
+      <button class="mt-btn big-btn" id="check" type="button"></button>
+      <button class="mt-btn mt-btn--primary big-btn" id="start" type="button"></button>
+    </div>
+  </div>
+
+  <section id="talk" hidden>
+    <div class="top"><span id="left" class="time"></span></div>
+    <div class="orb" id="orb"><i></i></div>
+    <p id="state" class="state" role="status" aria-live="polite"></p>
+    <div id="caption" hidden></div>
+    <div class="acts center" id="end-acts">
+      <button class="mt-btn" id="end" type="button"></button>
+      <button class="mt-btn" id="end-no" type="button" hidden></button>
+    </div>
+  </section>
+
+  <section id="after" hidden><div id="after-body"></div></section>
+</main>
+<script type="module" src="/static/talk.js"></script>
+</body>
+</html>

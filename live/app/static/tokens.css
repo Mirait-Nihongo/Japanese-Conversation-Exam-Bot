@@ -1,0 +1,140 @@
+/* みらいTO 業務アプリ — generated from tokens.json */
+:root, [data-theme="light"] {
+  --main: #0077c7; /* 主要な操作（1画面に1つの主ボタン）と選択中の状態の背景。上の白文字は4.7:1。SmartHR MAIN。 */
+  --main-hover: #00609f; /* 主ボタンにマウスを乗せたとき。当校で追加。 */
+  --text-black: #23221e; /* 見出し・本文・ラベルの標準の文字色。SmartHR TEXT_BLACK。 */
+  --text-grey: #706d65; /* 補足の文字。白・background の上で使う（head の上では 4.3:1 なので12px以下にしない）。SmartHR TEXT_GREY。 */
+  --text-link: #0071c1; /* リンクの文字と下線。SmartHR TEXT_LINK。 */
+  --text-disabled: #c1bdb7; /* 使えない操作の文字だけ。線や塗りには使わない。SmartHR TEXT_DISABLED。 */
+  --text-white: #ffffff; /* main・danger・app-header など濃い塗りの上の文字。 */
+  --white: #ffffff; /* パネル・表・入力欄など、まとまりと操作できるものの背景。 */
+  --background: #f8f7f6; /* ページ全体の背景。SmartHR BACKGROUND。 */
+  --column: #f8f7f6; /* 白いパネルの中のまとまり（表の合計行・月の見出し行）の塗り。SmartHR COLUMN。 */
+  --over-background: #f2f1f0; /* background の上でまとまりを区切る線・塗り。SmartHR OVER_BACKGROUND。 */
+  --head: #edebe8; /* 表の見出し行の背景。SmartHR HEAD。 */
+  --border: #d6d3d0; /* 罫線・枠線。SmartHR BORDER。 */
+  --app-header: #1f3864; /* 画面上部のアプリヘッダーの帯だけに使う濃いネイビー（これまでの業務アプリと同じ色）。暗い色なので、ボタン・見出し・表・カード・背景には使わず、面積を小さく保つ。上の文字は text-white（11.6:1）。 */
+  --app-header-sub: #cfd8e3; /* アプリヘッダー上の補足（ログイン中の氏名・時刻）。app-header の上で 8.1:1。 */
+  --danger: #e01e5a; /* エラーと、取り消せない操作（削除・差し戻し）。上の白文字は4.7:1。SmartHR DANGER。 */
+  --warning-yellow: #ffcc17; /* エラーではない警告の印（アイコン・帯）。上の文字は text-black。SmartHR WARNING_YELLOW。 */
+  --selected-bg: #f2f8fd; /* 表で選んでいる行・マスの背景。左に main の線を添える。当校で追加。 */
+  --status-danger-bg: #fde8ee; /* 状態ラベル「超過の可能性・未提出・差戻し・期限切れ」の背景。当校で追加。 */
+  --status-danger-text: #b0153f; /* status-danger-bg の上の文字（5.9:1）。 */
+  --status-warning-bg: #fff4cc; /* 状態ラベル「要確認・注意・AIの読み取りのみ」の背景。当校で追加。 */
+  --status-warning-text: #6b5200; /* status-warning-bg の上の文字（6.7:1）。 */
+  --status-ok-bg: #e6f4ea; /* 状態ラベル「確認済み・範囲内・在職中・反映済み」の背景。当校で追加。 */
+  --status-ok-text: #1e6b34; /* status-ok-bg の上の文字（5.8:1）。 */
+  --status-info-bg: #e5f1fa; /* 状態ラベル「申請中・処理中・処理待ち」の背景。当校で追加。 */
+  --status-info-text: #005a96; /* status-info-bg の上の文字（6.3:1）。 */
+  --status-neutral-bg: var(--head); /* 状態ラベル「退職・下書き・対象外」の背景。 */
+  --status-neutral-text: #4f4d48; /* status-neutral-bg の上の文字（7.1:1）。当校で追加。 */
+  --form-field-border: #666666; /* 申請フォームの入力欄の枠（白の上で5.7:1）。デジタル庁 Solid Gray 600。 */
+  --form-error: #ec0000; /* 申請フォームのエラー文・エラーの枠・「※必須」の文字（白の上で4.6:1）。デジタル庁 Error 1。 */
+  --focus-yellow: #ffd43d; /* 申請フォームのフォーカスの内側の輪（focus-black と2重で使う）。デジタル庁 Yellow 300。変えない。 */
+  --focus-black: #000000; /* 申請フォームのフォーカスの外側の輪（4px）。デジタル庁の決まりどおり変えない。 */
+  --scrim: rgba(3,3,2,0.5); /* ダイアログの後ろを暗くする幕。SmartHR SCRIM。 */
+  --layer1: 0 1px 2px 0 rgba(3,3,2,0.3); /* 背景の上に置くまとまり（使う場合）。基本は影ではなく border で区切る。SmartHR LAYER1。 */
+  --layer3: 0 4px 8px 2px rgba(3,3,2,0.3); /* ダイアログ・ドロップダウンなど一時的に重なるもの。SmartHR LAYER3。 */
+}
+:root {
+  --space-4: 4px; /* ラベルと値のすき間。SmartHR 0.25。 */
+  --space-8: 8px; /* ボタン同士・チップ同士の間。SmartHR 0.5。 */
+  --space-12: 12px; /* 表のセルの左右・小さなパネルの内側。SmartHR 0.75。 */
+  --space-16: 16px; /* パネルの内側・スマホ画面の左右の余白。SmartHR 1。 */
+  --space-24: 24px; /* セクション同士の間・職員画面の左右の余白。SmartHR 1.5。 */
+  --space-32: 32px; /* ページ見出しの上下。SmartHR 2。 */
+  --space-48: 48px; /* ページの最下部の余白。SmartHR 3。 */
+  --radius-s: 4px; /* 状態ラベル・ページ送りなど小さな部品。SmartHR s。 */
+  --radius-m: 6px; /* ボタン・入力欄・選択欄。SmartHR m。 */
+  --radius-l: 8px; /* パネル・カード・表の枠。SmartHR l。 */
+  --radius-full: 999px; /* 丸い印（件数バッジ）だけ。SmartHR full。 */
+  --font-sans: "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  --text-page-title: 700 24px/1.25 var(--font-sans); /* ページの見出し（1画面に1つ）。SmartHR XL・TIGHT。 */
+  --text-section-title: 700 18px/1.25 var(--font-sans); /* セクションの見出し。 */
+  --text-body: 400 14px/1.6 var(--font-sans); /* 職員画面の本文。情報量が多いため SmartHR の標準16pxより小さい14pxを基準にする。 */
+  --text-table: 400 13px/1.5 var(--font-sans); /* 表の中身。数字は右寄せ・等幅数字。 */
+  --text-label: 700 12px/1.5 var(--font-sans); /* 表の見出し・入力欄のラベル・状態ラベル。12pxより小さくしない。 */
+  --text-figure: 700 26px/1.3 var(--font-sans); /* 件数カードの数字。単位は label の大きさで添える。 */
+  --text-student-body: 400 15px/1.9 var(--font-sans); /* 学生のスマホ画面の本文。ルビ（ふりがな）が入るため行間を広く取る。 */
+  --text-form-title: 700 24px/1.5 var(--font-sans); /* 申請フォームの見出し。デジタル庁 Std-24B-150。 */
+  --text-form-label: 700 17px/1.7 var(--font-sans); /* 入力欄のラベル。デジタル庁 フォームコントロールラベル（中）。 */
+  --text-form-body: 400 16px/1.7 var(--font-sans); /* 申請フォームの本文・入力欄の中の文字・説明文。16pxより小さくしない。デジタル庁 Std-16N-170。 */
+  --text-student-figure: 700 26px/1.5 var(--font-sans); /* 学生画面の合計時間など大きな数字。 */
+}
+.page-title {
+  font-family: var(--font-sans);
+  font-size: 24px;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.section-title {
+  font-family: var(--font-sans);
+  font-size: 18px;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.body {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.6;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.table {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.5;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.label {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 1.5;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.figure {
+  font-family: var(--font-sans);
+  font-size: 26px;
+  line-height: 1.3;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.student-body {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.9;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.student-figure {
+  font-family: var(--font-sans);
+  font-size: 26px;
+  line-height: 1.5;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.form-title {
+  font-family: var(--font-sans);
+  font-size: 24px;
+  line-height: 1.5;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.form-label {
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 1.7;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.form-body {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.7;
+  font-weight: 400;
+  letter-spacing: 0;
+}

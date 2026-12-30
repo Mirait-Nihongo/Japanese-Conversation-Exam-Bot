@@ -1,0 +1,33 @@
+[hidden]{display:none !important}
+html,body{margin:0;min-height:100%}
+main{max-width:640px;margin:0 auto;padding:var(--space-24) var(--space-16) var(--space-48);font-size:16px}
+rt{font-size:.55em;font-weight:400}
+.easy,.easy-text{line-height:2.1}
+.easy h1{font-size:24px;line-height:1.8;margin:0}
+.page-title{margin:0 0 var(--space-16)}
+.who{display:flex;flex-wrap:wrap;gap:var(--space-4) var(--space-16);align-items:baseline;background:var(--white);border:1px solid var(--border);border-radius:var(--radius-l);padding:var(--space-16)}
+.who b{font-size:20px}
+.steps{padding-left:1.4em}
+.steps li{margin:var(--space-8) 0}
+.big{font-weight:700;font-size:16px}
+.mt-input{font-size:16px;min-height:48px;width:100%}
+.acts{display:flex;flex-wrap:wrap;gap:var(--space-12);margin-top:var(--space-24)}
+.acts.center{justify-content:center}
+.big-btn{min-height:56px;font-size:17px;line-height:2;flex:1 1 220px}
+.meter{height:12px;margin-top:var(--space-16);background:var(--head);border-radius:var(--radius-s);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--main)}
+#note .mt-notice{margin-top:var(--space-16)}
+#talk{text-align:center}
+.time{font-size:18px;font-variant-numeric:tabular-nums;color:var(--text-grey)}
+.orb{width:220px;height:220px;margin:var(--space-48) auto var(--space-32);display:grid;place-items:center}
+.orb i{width:130px;height:130px;border-radius:50%;background:var(--main);transform:scale(var(--s,1));transition:transform .09s linear,background .3s}
+.orb.listen i{background:var(--status-ok-text)}
+.orb.wait i{background:var(--border)}
+.state{font-size:20px;font-weight:700;line-height:2;margin:0}
+#caption{margin:var(--space-16) 0;padding:var(--space-12) var(--space-16);text-align:left;background:var(--white);border:1px solid var(--border);border-radius:var(--radius-l);min-height:5em}
+#caption p{margin:0}
+#caption p+p{margin-top:var(--space-8);color:var(--text-grey)}
+#after h2{font-size:18px;margin:var(--space-24) 0 var(--space-8)}
+#after ul{margin:0;padding-left:1.2em}
+#after .mt-panel{padding:var(--space-16)}
+#after .lv{font-size:26px;font-weight:700}

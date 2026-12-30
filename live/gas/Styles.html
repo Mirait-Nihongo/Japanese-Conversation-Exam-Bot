@@ -1,0 +1,325 @@
+<style>
+/* みらいTO 業務アプリ — generated from tokens.json */
+:root, [data-theme="light"] {
+  --main: #0077c7; /* 主要な操作（1画面に1つの主ボタン）と選択中の状態の背景。上の白文字は4.7:1。SmartHR MAIN。 */
+  --main-hover: #00609f; /* 主ボタンにマウスを乗せたとき。当校で追加。 */
+  --text-black: #23221e; /* 見出し・本文・ラベルの標準の文字色。SmartHR TEXT_BLACK。 */
+  --text-grey: #706d65; /* 補足の文字。白・background の上で使う（head の上では 4.3:1 なので12px以下にしない）。SmartHR TEXT_GREY。 */
+  --text-link: #0071c1; /* リンクの文字と下線。SmartHR TEXT_LINK。 */
+  --text-disabled: #c1bdb7; /* 使えない操作の文字だけ。線や塗りには使わない。SmartHR TEXT_DISABLED。 */
+  --text-white: #ffffff; /* main・danger・app-header など濃い塗りの上の文字。 */
+  --white: #ffffff; /* パネル・表・入力欄など、まとまりと操作できるものの背景。 */
+  --background: #f8f7f6; /* ページ全体の背景。SmartHR BACKGROUND。 */
+  --column: #f8f7f6; /* 白いパネルの中のまとまり（表の合計行・月の見出し行）の塗り。SmartHR COLUMN。 */
+  --over-background: #f2f1f0; /* background の上でまとまりを区切る線・塗り。SmartHR OVER_BACKGROUND。 */
+  --head: #edebe8; /* 表の見出し行の背景。SmartHR HEAD。 */
+  --border: #d6d3d0; /* 罫線・枠線。SmartHR BORDER。 */
+  --app-header: #1f3864; /* 画面上部のアプリヘッダーの帯だけに使う濃いネイビー（これまでの業務アプリと同じ色）。暗い色なので、ボタン・見出し・表・カード・背景には使わず、面積を小さく保つ。上の文字は text-white（11.6:1）。 */
+  --app-header-sub: #cfd8e3; /* アプリヘッダー上の補足（ログイン中の氏名・時刻）。app-header の上で 8.1:1。 */
+  --danger: #e01e5a; /* エラーと、取り消せない操作（削除・差し戻し）。上の白文字は4.7:1。SmartHR DANGER。 */
+  --warning-yellow: #ffcc17; /* エラーではない警告の印（アイコン・帯）。上の文字は text-black。SmartHR WARNING_YELLOW。 */
+  --selected-bg: #f2f8fd; /* 表で選んでいる行・マスの背景。左に main の線を添える。当校で追加。 */
+  --status-danger-bg: #fde8ee; /* 状態ラベル「超過の可能性・未提出・差戻し・期限切れ」の背景。当校で追加。 */
+  --status-danger-text: #b0153f; /* status-danger-bg の上の文字（5.9:1）。 */
+  --status-warning-bg: #fff4cc; /* 状態ラベル「要確認・注意・AIの読み取りのみ」の背景。当校で追加。 */
+  --status-warning-text: #6b5200; /* status-warning-bg の上の文字（6.7:1）。 */
+  --status-ok-bg: #e6f4ea; /* 状態ラベル「確認済み・範囲内・在職中・反映済み」の背景。当校で追加。 */
+  --status-ok-text: #1e6b34; /* status-ok-bg の上の文字（5.8:1）。 */
+  --status-info-bg: #e5f1fa; /* 状態ラベル「申請中・処理中・処理待ち」の背景。当校で追加。 */
+  --status-info-text: #005a96; /* status-info-bg の上の文字（6.3:1）。 */
+  --status-neutral-bg: var(--head); /* 状態ラベル「退職・下書き・対象外」の背景。 */
+  --status-neutral-text: #4f4d48; /* status-neutral-bg の上の文字（7.1:1）。当校で追加。 */
+  --form-field-border: #666666; /* 申請フォームの入力欄の枠（白の上で5.7:1）。デジタル庁 Solid Gray 600。 */
+  --form-error: #ec0000; /* 申請フォームのエラー文・エラーの枠・「※必須」の文字（白の上で4.6:1）。デジタル庁 Error 1。 */
+  --focus-yellow: #ffd43d; /* 申請フォームのフォーカスの内側の輪（focus-black と2重で使う）。デジタル庁 Yellow 300。変えない。 */
+  --focus-black: #000000; /* 申請フォームのフォーカスの外側の輪（4px）。デジタル庁の決まりどおり変えない。 */
+  --scrim: rgba(3,3,2,0.5); /* ダイアログの後ろを暗くする幕。SmartHR SCRIM。 */
+  --layer1: 0 1px 2px 0 rgba(3,3,2,0.3); /* 背景の上に置くまとまり（使う場合）。基本は影ではなく border で区切る。SmartHR LAYER1。 */
+  --layer3: 0 4px 8px 2px rgba(3,3,2,0.3); /* ダイアログ・ドロップダウンなど一時的に重なるもの。SmartHR LAYER3。 */
+}
+:root {
+  --space-4: 4px; /* ラベルと値のすき間。SmartHR 0.25。 */
+  --space-8: 8px; /* ボタン同士・チップ同士の間。SmartHR 0.5。 */
+  --space-12: 12px; /* 表のセルの左右・小さなパネルの内側。SmartHR 0.75。 */
+  --space-16: 16px; /* パネルの内側・スマホ画面の左右の余白。SmartHR 1。 */
+  --space-24: 24px; /* セクション同士の間・職員画面の左右の余白。SmartHR 1.5。 */
+  --space-32: 32px; /* ページ見出しの上下。SmartHR 2。 */
+  --space-48: 48px; /* ページの最下部の余白。SmartHR 3。 */
+  --radius-s: 4px; /* 状態ラベル・ページ送りなど小さな部品。SmartHR s。 */
+  --radius-m: 6px; /* ボタン・入力欄・選択欄。SmartHR m。 */
+  --radius-l: 8px; /* パネル・カード・表の枠。SmartHR l。 */
+  --radius-full: 999px; /* 丸い印（件数バッジ）だけ。SmartHR full。 */
+  --font-sans: "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  --text-page-title: 700 24px/1.25 var(--font-sans); /* ページの見出し（1画面に1つ）。SmartHR XL・TIGHT。 */
+  --text-section-title: 700 18px/1.25 var(--font-sans); /* セクションの見出し。 */
+  --text-body: 400 14px/1.6 var(--font-sans); /* 職員画面の本文。情報量が多いため SmartHR の標準16pxより小さい14pxを基準にする。 */
+  --text-table: 400 13px/1.5 var(--font-sans); /* 表の中身。数字は右寄せ・等幅数字。 */
+  --text-label: 700 12px/1.5 var(--font-sans); /* 表の見出し・入力欄のラベル・状態ラベル。12pxより小さくしない。 */
+  --text-figure: 700 26px/1.3 var(--font-sans); /* 件数カードの数字。単位は label の大きさで添える。 */
+  --text-student-body: 400 15px/1.9 var(--font-sans); /* 学生のスマホ画面の本文。ルビ（ふりがな）が入るため行間を広く取る。 */
+  --text-form-title: 700 24px/1.5 var(--font-sans); /* 申請フォームの見出し。デジタル庁 Std-24B-150。 */
+  --text-form-label: 700 17px/1.7 var(--font-sans); /* 入力欄のラベル。デジタル庁 フォームコントロールラベル（中）。 */
+  --text-form-body: 400 16px/1.7 var(--font-sans); /* 申請フォームの本文・入力欄の中の文字・説明文。16pxより小さくしない。デジタル庁 Std-16N-170。 */
+  --text-student-figure: 700 26px/1.5 var(--font-sans); /* 学生画面の合計時間など大きな数字。 */
+}
+.page-title {
+  font-family: var(--font-sans);
+  font-size: 24px;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.section-title {
+  font-family: var(--font-sans);
+  font-size: 18px;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.body {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.6;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.table {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.5;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.label {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 1.5;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.figure {
+  font-family: var(--font-sans);
+  font-size: 26px;
+  line-height: 1.3;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.student-body {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.9;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.student-figure {
+  font-family: var(--font-sans);
+  font-size: 26px;
+  line-height: 1.5;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.form-title {
+  font-family: var(--font-sans);
+  font-size: 24px;
+  line-height: 1.5;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.form-label {
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 1.7;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.form-body {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.7;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+/* みらいTO 業務アプリ — 部品のスタイル（tokens.css の変数を使う） */
+.mt{font-family:var(--font-sans);font-size:14px;line-height:1.6;color:var(--text-black);background:var(--background)}
+.mt *,.mt *::before,.mt *::after{box-sizing:border-box}
+.mt :focus-visible{outline:2px solid var(--main);outline-offset:2px}
+.mt a{color:var(--text-link)}
+
+/* アプリヘッダーとメニュー */
+.mt-header{background:var(--app-header);color:var(--text-white);display:flex;align-items:center;gap:var(--space-24);padding:0 var(--space-24);min-height:48px}
+.mt-header__name{font-weight:700;font-size:15px}
+.mt-header__spacer{flex:1}
+.mt-header__user{font-size:13px;color:var(--app-header-sub)}
+.mt-nav{background:var(--white);border-bottom:1px solid var(--border);display:flex;gap:var(--space-4);padding:0 var(--space-24);overflow-x:auto;scrollbar-width:none}
+.mt-nav a{padding:var(--space-12) var(--space-16);color:var(--text-grey);text-decoration:none;border-bottom:3px solid transparent;white-space:nowrap}
+.mt-nav a[aria-current="page"]{color:var(--text-black);font-weight:700;border-bottom-color:var(--main)}
+.mt-nav__count{display:inline-block;min-width:20px;margin-left:6px;padding:0 6px;border-radius:var(--radius-full);background:var(--danger);color:var(--text-white);font-size:12px;font-weight:700;line-height:20px;text-align:center}
+
+/* ボタン */
+.mt-btn{font:inherit;font-size:14px;font-weight:700;line-height:1;display:inline-flex;align-items:center;justify-content:center;gap:var(--space-4);min-height:40px;padding:0 var(--space-16);border-radius:var(--radius-m);border:1px solid var(--border);background:var(--white);color:var(--text-black);cursor:pointer;white-space:nowrap}
+.mt-btn:hover{background:var(--column)}
+.mt-btn--primary{background:var(--main);border-color:var(--main);color:var(--text-white)}
+.mt-btn--primary:hover{background:var(--main-hover)}
+.mt-btn--danger{background:var(--danger);border-color:var(--danger);color:var(--text-white)}
+.mt-btn--danger:hover{background:var(--danger)}
+.mt-btn--s{min-height:32px;padding:0 var(--space-12);font-size:13px}
+.mt-btn:disabled{background:var(--column);border-color:var(--border);color:var(--text-disabled);cursor:default}
+
+/* 状態ラベル */
+.mt-chip{display:inline-block;padding:1px var(--space-8);border-radius:var(--radius-s);font-size:12px;font-weight:700;line-height:1.5;white-space:nowrap}
+.mt-chip--danger{background:var(--status-danger-bg);color:var(--status-danger-text)}
+.mt-chip--warning{background:var(--status-warning-bg);color:var(--status-warning-text)}
+.mt-chip--ok{background:var(--status-ok-bg);color:var(--status-ok-text)}
+.mt-chip--info{background:var(--status-info-bg);color:var(--status-info-text)}
+.mt-chip--neutral{background:var(--status-neutral-bg);color:var(--status-neutral-text)}
+.mt-chip--outline{background:var(--white);border:1px solid var(--status-danger-text);color:var(--status-danger-text)}
+
+/* パネル */
+.mt-panel{background:var(--white);border:1px solid var(--border);border-radius:var(--radius-l)}
+
+/* 表 */
+.mt-table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;background:var(--white)}
+.mt-table th,.mt-table td{padding:10px var(--space-12);border-bottom:1px solid var(--border);text-align:left;vertical-align:middle}
+.mt-table thead th{background:var(--head);font-size:12px;font-weight:700;white-space:nowrap}
+.mt-table tbody tr:last-child>*{border-bottom:0}
+.mt-table .is-num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mt-table .is-sub{display:block;font-size:12px;color:var(--text-grey)}
+.mt-table tr.is-group>*{background:var(--column);font-weight:700}
+.mt-table tr.is-selected>*{background:var(--selected-bg)}
+.mt-table tr.is-selected>:first-child{box-shadow:inset 3px 0 0 var(--main)}
+
+/* お知らせバー */
+.mt-notice{display:flex;align-items:center;gap:var(--space-12);padding:var(--space-12) var(--space-16);border-radius:var(--radius-l);border:1px solid;font-size:14px;line-height:1.5}
+.mt-notice__text{flex:1}
+.mt-notice--danger{background:var(--status-danger-bg);border-color:var(--status-danger-text);color:var(--text-black)}
+.mt-notice--warning{background:var(--status-warning-bg);border-color:var(--warning-yellow);color:var(--text-black)}
+.mt-notice--info{background:var(--status-info-bg);border-color:var(--main);color:var(--text-black)}
+.mt-notice--ok{background:var(--status-ok-bg);border-color:var(--status-ok-text);color:var(--text-black)}
+.mt-notice__icon{flex:none;width:20px;height:20px}
+
+/* 入力欄 */
+.mt-field{display:flex;flex-direction:column;gap:var(--space-4)}
+.mt-field__label{font-size:12px;font-weight:700}
+.mt-field__req{margin-left:var(--space-4);color:var(--status-danger-text)}
+.mt-field__help{font-size:12px;color:var(--text-grey)}
+.mt-field__error{font-size:12px;font-weight:700;color:var(--status-danger-text)}
+.mt-input{font:inherit;min-height:40px;padding:0 var(--space-12);border:1px solid var(--border);border-radius:var(--radius-m);background:var(--white);color:var(--text-black)}
+.mt-input[aria-invalid="true"]{border-color:var(--danger)}
+.mt-input:disabled{background:var(--column);color:var(--text-disabled)}
+
+/* 件数カード */
+.mt-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:var(--space-12)}
+.mt-stat{display:block;text-align:left;font:inherit;padding:var(--space-12) var(--space-16);background:var(--white);border:1px solid var(--border);border-radius:var(--radius-l);color:var(--text-black);cursor:pointer}
+.mt-stat:hover{background:var(--column)}
+.mt-stat__label{font-size:12px;color:var(--text-grey)}
+.mt-stat__value{font-size:26px;font-weight:700;line-height:1.3;font-variant-numeric:tabular-nums}
+.mt-stat__value small{font-size:12px;font-weight:400;color:var(--text-grey);margin-left:2px}
+.mt-stat--danger .mt-stat__value{color:var(--status-danger-text)}
+
+/* 学生のスマホ画面 */
+.mt-mobile{width:100%;max-width:390px;font-size:15px;line-height:1.9;background:var(--background)}
+.mt-mobile rt{font-size:.55em;font-weight:400}
+.mt-mobile__head{background:var(--app-header);color:var(--text-white);display:flex;align-items:center;gap:var(--space-8);padding:0 var(--space-16);min-height:56px;font-weight:700;font-size:16px}
+.mt-mlist{background:var(--white);border:1px solid var(--border);border-radius:var(--radius-l);overflow:hidden}
+.mt-mlist__head{display:flex;align-items:center;gap:var(--space-8);padding:6px var(--space-16);border-bottom:1px solid var(--border);font-weight:700}
+.mt-mlist__row{display:flex;align-items:center;gap:var(--space-8);padding:2px var(--space-16);border-bottom:1px solid var(--head)}
+.mt-mlist__row:last-child{border-bottom:0}
+.mt-mlist__day{width:64px;flex:none}
+.mt-mlist select{flex:1;font:inherit;line-height:1.4;min-height:40px;padding:0 var(--space-8);border:1px solid var(--border);border-radius:var(--radius-m);background:var(--white);color:var(--text-black)}
+.mt-btn--student{width:100%;min-height:56px;font-size:17px;line-height:2.2;border-radius:var(--radius-l)}
+
+/* 申請フォーム（デジタル庁デザインシステムの考え方に合わせる。従業員・学生が申請・入力する画面） */
+.mt-form{font-family:var(--font-sans);font-size:16px;line-height:1.7;letter-spacing:.02em;color:var(--text-black);background:var(--white);max-width:720px}
+.mt-form *,.mt-form *::before,.mt-form *::after{box-sizing:border-box}
+.mt-form__title{margin:0 0 var(--space-8);font-size:24px;line-height:1.5;font-weight:700}
+.mt-form__lead{margin:0 0 var(--space-24)}
+.mt-form__body{display:flex;flex-direction:column;gap:var(--space-32)}
+.mt-fcl{display:grid;row-gap:var(--space-8);margin:0;padding:0;border:0;min-width:0}
+.mt-fcl__label{font-size:17px;font-weight:700;padding:0}
+.mt-fcl__req{margin-left:var(--space-4);font-size:16px;font-weight:400;color:var(--form-error)}
+.mt-fcl__opt{margin-left:var(--space-4);font-size:16px;font-weight:400;color:var(--text-grey)}
+.mt-fcl__support{margin:0;color:var(--text-grey)}
+.mt-fcl__error{margin:0;color:var(--form-error);line-height:1.3;letter-spacing:0}
+.mt-form-input{display:block;width:100%;max-width:100%;height:48px;padding:12px 16px;border:1px solid var(--form-field-border);border-radius:var(--radius-l);background:var(--white);color:var(--text-black);font:inherit;line-height:1}
+.mt-form-input--s{max-width:240px}
+textarea.mt-form-input{height:auto;min-height:120px;line-height:1.7}
+.mt-form-input:hover{border-color:var(--focus-black)}
+.mt-form-input[aria-invalid="true"]{border-color:var(--form-error)}
+.mt-form-input:read-only:not(select){border-style:dashed}
+.mt-form :focus-visible{outline:4px solid var(--focus-black);outline-offset:2px;box-shadow:0 0 0 2px var(--focus-yellow)}
+.mt-form-choices{display:flex;flex-wrap:wrap;gap:var(--space-8) var(--space-24)}
+.mt-form-choice{display:inline-flex;align-items:center;gap:var(--space-8);min-height:44px;cursor:pointer}
+.mt-form-choice input{width:24px;height:24px;margin:0;accent-color:var(--main)}
+.mt-form-actions{display:flex;flex-wrap:wrap;gap:var(--space-16);align-items:center;padding-top:var(--space-8)}
+.mt-form-btn{font:inherit;font-weight:700;line-height:1;letter-spacing:.02em;display:inline-flex;align-items:center;justify-content:center;min-width:96px;min-height:48px;padding:8px 16px;border-radius:var(--radius-l);border:1px solid var(--main);background:var(--white);color:var(--main);cursor:pointer;text-underline-offset:3px}
+.mt-form-btn:hover{text-decoration:underline;background:var(--status-info-bg)}
+.mt-form-btn--primary{background:var(--main);color:var(--text-white)}
+.mt-form-btn--primary:hover{background:var(--main-hover)}
+.mt-form-errors{border:1px solid var(--form-error);border-radius:var(--radius-l);padding:var(--space-16) var(--space-24);background:var(--white)}
+.mt-form-errors__title{margin:0 0 var(--space-8);font-size:17px;font-weight:700;color:var(--form-error)}
+.mt-form-errors ul{margin:0;padding-left:1.2em}
+.mt-form-info{margin:0;padding:var(--space-12) var(--space-16);border-radius:var(--radius-l);background:var(--status-info-bg)}
+
+@media (prefers-reduced-motion: reduce){.mt *{transition:none !important;animation:none !important}}
+
+/* 画面の配置（色・文字は上の変数を使う） */
+[hidden]{display:none !important}
+html,body{margin:0;min-height:100%}
+main{padding:var(--space-24);max-width:1500px;margin:0 auto}
+.mt-header a{color:var(--app-header-sub);font-size:13px}
+.mt-nav{position:sticky;top:0;z-index:3}
+.head{display:flex;flex-wrap:wrap;gap:var(--space-12);align-items:center;margin-bottom:var(--space-16)}
+.head h1{margin:0;flex:1;min-width:220px}
+.lead{margin:0 0 var(--space-16);color:var(--text-grey)}
+section.block{margin-top:var(--space-24)} section.block>h2{margin:0 0 var(--space-12)}
+.tools{display:flex;flex-wrap:wrap;gap:var(--space-12);align-items:flex-end;margin-bottom:var(--space-12)}
+.tools .grow{flex:1}
+.bar{position:sticky;top:46px;z-index:2;display:flex;flex-wrap:wrap;gap:var(--space-12);align-items:center;padding:var(--space-8) var(--space-12);margin-bottom:var(--space-12);background:var(--selected-bg);border:1px solid var(--main);border-radius:var(--radius-l)}
+.bar span{flex:1}
+.scroll{overflow-x:auto}
+.mt-table button.link{font:inherit;color:var(--text-link);background:none;border:0;padding:0;text-decoration:underline;cursor:pointer;text-align:left}
+.mt-table input[type=checkbox]{width:18px;height:18px;accent-color:var(--main);cursor:pointer;vertical-align:middle}
+.pager{display:flex;gap:var(--space-8);align-items:center;justify-content:center;margin-top:var(--space-12)}
+.empty{padding:var(--space-24);text-align:center;color:var(--text-grey)}
+.todo{display:flex;align-items:center;gap:var(--space-16);padding:var(--space-12) var(--space-16);border-bottom:1px solid var(--border)}
+.todo:last-child{border-bottom:0}.todo>div{flex:1;min-width:0}.todo b{display:block}.todo small{font-size:12px;color:var(--text-grey)}
+.todo .mt-chip{min-width:72px;text-align:center}
+#drawer{position:fixed;inset:0 0 0 auto;width:min(680px,100%);background:var(--white);box-shadow:var(--layer3);z-index:6;display:flex;flex-direction:column}
+#scrim{position:fixed;inset:0;background:var(--scrim);z-index:5}
+.dhead{display:flex;gap:var(--space-12);align-items:center;padding:var(--space-16) var(--space-24);border-bottom:1px solid var(--border)}
+.dhead h2{margin:0;flex:1}.dbody{flex:1;overflow:auto;padding:var(--space-16) var(--space-24) var(--space-48)}
+.dbody h3{font-size:14px;margin:var(--space-24) 0 var(--space-8)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:var(--space-12);margin:0}
+.facts dt{font-size:12px;color:var(--text-grey)}.facts dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--space-16)} .form .wide{grid-column:1/-1}
+.mt-input{width:100%}textarea.mt-input{padding:var(--space-8) var(--space-12);min-height:88px;line-height:1.6}
+.acts{display:flex;flex-wrap:wrap;gap:var(--space-8);align-items:center;margin-top:var(--space-16)}
+.check{display:flex;gap:var(--space-8);align-items:center}.check input{width:18px;height:18px;accent-color:var(--main)}
+.meter{height:8px;background:var(--head);border-radius:var(--radius-s);overflow:hidden;min-width:90px}.meter i{display:block;height:100%;background:var(--main)}
+.drop{border:2px dashed var(--border);border-radius:var(--radius-l);background:var(--white);padding:var(--space-32);text-align:center}
+.drop.on{border-color:var(--main);background:var(--selected-bg)}
+.pre{white-space:pre-line}.stack{display:grid;gap:var(--space-12)}
+#busy{position:fixed;inset:0;background:rgba(255,255,255,.65);display:flex;align-items:center;justify-content:center;font-weight:700;z-index:10}
+#top{margin-bottom:var(--space-16)}
+@media(max-width:700px){main{padding:var(--space-16)}.dhead,.dbody{padding-left:var(--space-16);padding-right:var(--space-16)}.mt-header{padding:0 var(--space-16);gap:var(--space-12)}.mt-header__user{display:none}.todo{flex-wrap:wrap}.todo>div{flex-basis:70%}}
+
+/* 一覧（左）とプレビュー（右） */
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,40%);gap:var(--space-16);align-items:start}
+.left{min-width:0}
+.pv{position:sticky;top:60px;max-height:calc(100vh - 76px);display:flex;flex-direction:column;background:var(--white);border:1px solid var(--border);border-radius:var(--radius-l)}
+.pvh{display:flex;gap:var(--space-8);align-items:flex-start;padding:var(--space-12) var(--space-16);border-bottom:1px solid var(--border)}
+.pvh h2{margin:0;flex:1;font-size:18px;line-height:1.4;overflow-wrap:anywhere}.pvh small{display:block;font-size:12px;font-weight:400;color:var(--text-grey)}
+.pvb{overflow:auto;padding:var(--space-16);flex:1}.pvb h3{font-size:14px;margin:var(--space-24) 0 var(--space-8)}.pvb h3:first-child{margin-top:0}
+.pvf{padding:var(--space-12) var(--space-16);border-top:1px solid var(--border)}.pvf .acts{margin:0}.pvf .mt-notice{margin-bottom:var(--space-12)}
+.kv{display:grid;grid-template-columns:7em minmax(0,1fr);gap:var(--space-8) var(--space-12);margin:0}.kv dt{color:var(--text-grey)}.kv dd{margin:0;overflow-wrap:anywhere}
+.mt-table .is-sub{display:block;font-size:12px;color:var(--text-grey)}.nowrap{white-space:nowrap}
+.mt-table tbody tr.pick{cursor:pointer}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-16)}.fields .wide{grid-column:1/-1}.fields .mt-field{display:block}
+.log{list-style:none;margin:0;padding:0}.log li{padding:var(--space-8) 0;border-top:1px solid var(--border)}.log small{display:block;font-size:12px;color:var(--text-grey)}
+.mt-stat[aria-pressed=true]{outline:2px solid var(--main);outline-offset:-2px}
+.pvh h2:focus{outline:none}.mt-stats{margin-bottom:var(--space-16)}
+.back{display:none}
+@media(max-width:899px){.split{display:block}.split.open>.left{display:none}.split:not(.open)>.pv{display:none}.pv{position:static;max-height:none}.back{display:inline-flex}.close,.open-pv .mt-stats,.open-pv .tools,.open-pv .head{display:none}.tools .grow{flex-basis:100%}.pvf{position:sticky;bottom:0;background:var(--white)}.mt-input{font-size:16px}}
+@media(max-width:480px){.fields{grid-template-columns:minmax(0,1fr)}.hide-s{display:none}}
+</style>
